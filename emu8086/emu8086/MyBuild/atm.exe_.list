@@ -1,0 +1,361 @@
+EMU8086 GENERATED LISTING. MACHINE CODE <- SOURCE.
+ 
+atm.exe_ -- emu8086 assembler version: 4.08  
+ 
+[ 1/4/2026  --  9:50:27 AM ] 
+ 
+===================================================================================================
+[LINE]     LOC: MACHINE CODE                          SOURCE
+===================================================================================================
+ 
+[   1]        :                                       .MODEL SMALL
+[   2]        :                                       .STACK 100H
+[   3]        :                                       
+[   4]        :                                       .DATA
+[   5]        :                                       ; ----------------
+[   6]        :                                       ; Data Section
+[   7]        :                                       ; ----------------
+[   8]    0100: 0D 0A 49 6E 73 65 72 74 20 79 6F 75   msg_insert     db 13,10,'Insert your card (press ENTER)...$'
+                72 20 63 61 72 64 20 28 70 72 65 73 
+                73 20 45 4E 54 45 52 29 2E 2E 2E 24 
+                                                    
+[   9]    0124: 0D 0A 45 6E 74 65 72 20 34 2D 64 69   msg_pin        db 13,10,'Enter 4-digit PIN: $'
+                67 69 74 20 50 49 4E 3A 20 24       
+[  10]    013A: 0D 0A 49 6E 63 6F 72 72 65 63 74 20   msg_wrong_pin  db 13,10,'Incorrect PIN. Try again.',13,10,'$'
+                50 49 4E 2E 20 54 72 79 20 61 67 61 
+                69 6E 2E 0D 0A 24                   
+[  11]    0158: 0D 0A 54 6F 6F 20 6D 61 6E 79 20 69   msg_blocked    db 13,10,'Too many incorrect attempts. Card blocked.$'
+                6E 63 6F 72 72 65 63 74 20 61 74 74 
+                65 6D 70 74 73 2E 20 43 61 72 64 20 
+                62 6C 6F 63 6B 65 64 2E 24          
+[  12]    0185: 0D 0A 31 2E 20 44 65 70 6F 73 69 74   msg_menu db 13,10,'1. Deposit',13,10,'2. Withdraw',13,10,'3. Exit',13,10,'4. Change PIN',13,10,'5. Balance inquiry',13,10,'Choice: $'
+                0D 0A 32 2E 20 57 69 74 68 64 72 61 
+                77 0D 0A 33 2E 20 45 78 69 74 0D 0A 
+                34 2E 20 43 68 61 6E 67 65 20 50 49 
+                4E 0D 0A 35 2E 20 42 61 6C 61 6E 63 
+                65 20 69 6E 71 75 69 72 79 0D 0A 43 
+                68 6F 69 63 65 3A 20 24             
+[  13]        :                                       
+[  14]    01D5: 0D 0A 45 6E 74 65 72 20 61 6D 6F 75   msg_deposit    db 13,10,'Enter amount to deposit: $'
+                6E 74 20 74 6F 20 64 65 70 6F 73 69 
+                74 3A 20 24                         
+[  15]    01F1: 0D 0A 45 6E 74 65 72 20 61 6D 6F 75   msg_withdraw   db 13,10,'Enter amount to withdraw: $'
+                6E 74 20 74 6F 20 77 69 74 68 64 72 
+                61 77 3A 20 24                      
+[  16]    020E: 0D 0A 49 6E 73 75 66 66 69 63 69 65   msg_insuff     db 13,10,'Insufficient funds.$'
+                6E 74 20 66 75 6E 64 73 2E 24       
+[  17]    0224: 0D 0A 43 75 72 72 65 6E 74 20 62 61   msg_balance    db 13,10,'Current balance: $'
+                6C 61 6E 63 65 3A 20 24             
+[  18]    0238: 0D 0A 54 68 61 6E 6B 20 79 6F 75 2E   msg_exit       db 13,10,'Thank you. Goodbye.$'
+                20 47 6F 6F 64 62 79 65 2E 24       
+[  19]    024E: 0D 0A 45 6E 74 65 72 20 6E 65 77 20   msg_change_pin db 13,10,'Enter new 4-digit PIN: $'
+                34 2D 64 69 67 69 74 20 50 49 4E 3A 
+                20 24                               
+[  20]    0268: 0D 0A 50 49 4E 20 63 68 61 6E 67 65   msg_pin_changed db 13,10,'PIN changed successfully!$'
+                64 20 73 75 63 63 65 73 73 66 75 6C 
+                6C 79 21 24                         
+[  21]        :                                       
+[  22]    0284: 31 32 33 34                           correct_pin    db '1234'
+[  23]    0288: 00 00 00 00                           entered_pin    db 4 dup(0)
+[  24]    028C: 03                                    attempts       db 3
+[  25]    028D: E8 03                                 balance        dw 1000
+[  26]    028F: 00 00                                 temp_amount    dw 0
+[  27]        :                                       
+[  28]        :                                       .CODE
+[  29]    02A0:                                       MAIN PROC
+[  30]        :                                       ; ----------------
+[  31]        :                                       ; Init segment
+[  32]        :                                       ; ----------------
+[  33]    02A0: B8 10 00                              MOV AX, @DATA
+[  34]    02A3: 8E D8                                 MOV DS, AX
+[  35]        :                                       
+[  36]        :                                       ; ----------------
+[  37]        :                                       ; Step 1: Insert Card
+[  38]        :                                       ; ----------------
+[  39]    02A5: BA 00 00                              MOV DX, OFFSET msg_insert
+[  40]    02A8: B4 09                                 MOV AH, 09H
+[  41]    02AA: CD 21                                 INT 21H
+[  42]        :                                       
+[  43]    02AC:                                       .wait_enter:
+[  44]    02AC: B4 01                                 MOV AH, 01H
+[  45]    02AE: CD 21                                 INT 21H
+[  46]    02B0: 3C 0D                                 CMP AL, 13
+[  47]    02B2: 75 F8                                 JNE .wait_enter
+[  48]        :                                       
+[  49]        :                                       ; ----------------
+[  50]        :                                       ; Step 2: PIN Authentication
+[  51]        :                                       ; ----------------
+[  52]    02B4:                                       AUTH:
+[  53]    02B4: 80 3E 8C 01 00                        CMP attempts, 0
+[  54]    02B9: 74 3E                                 JE BLOCKED
+[  55]        :                                       
+[  56]    02BB: BA 24 00                              MOV DX, OFFSET msg_pin
+[  57]    02BE: B4 09                                 MOV AH, 09H
+[  58]    02C0: CD 21                                 INT 21H
+[  59]        :                                       
+[  60]    02C2: BE 00 00                              MOV SI, 0
+[  61]    02C5:                                       READ_PIN:
+[  62]    02C5: B4 01                                 MOV AH, 01H
+[  63]    02C7: CD 21                                 INT 21H
+[  64]    02C9: 88 84 88 01                           MOV entered_pin[SI], AL
+[  65]    02CD: 46                                    INC SI
+[  66]    02CE: 83 FE 04                              CMP SI, 4
+[  67]    02D1: 75 F2                                 JNE READ_PIN
+[  68]        :                                       
+[  69]        :                                       ; Compare PIN
+[  70]    02D3: BE 00 00                              MOV SI, 0
+[  71]    02D6: BF 00 00                              MOV DI, 0
+[  72]    02D9: B9 04 00                              MOV CX, 4
+[  73]    02DC:                                       CHECK_PIN:
+[  74]    02DC: 8A 84 88 01                           MOV AL, entered_pin[SI]
+[  75]    02E0: 3A 85 84 01                           CMP AL, correct_pin[DI]
+[  76]    02E4: 75 06                                 JNE WRONG
+[  77]    02E6: 46                                    INC SI
+[  78]    02E7: 47                                    INC DI
+[  79]    02E8: E2 F2                                 LOOP CHECK_PIN
+[  80]    02EA: EB 17                                 JMP MENU
+[  81]        :                                       
+[  82]    02EC:                                       WRONG:
+[  83]    02EC: FE 0E 8C 01                           DEC attempts
+[  84]    02F0: BA 3A 00                              MOV DX, OFFSET msg_wrong_pin
+[  85]    02F3: B4 09                                 MOV AH, 09H
+[  86]    02F5: CD 21                                 INT 21H
+[  87]    02F7: EB BB                                 JMP AUTH
+[  88]        :                                       
+[  89]    02F9:                                       BLOCKED:
+[  90]    02F9: BA 58 00                              MOV DX, OFFSET msg_blocked
+[  91]    02FC: B4 09                                 MOV AH, 09H
+[  92]    02FE: CD 21                                 INT 21H
+[  93]    0300: E9 E1 00                              JMP EXIT
+[  94]        :                                       
+[  95]        :                                       ; ----------------
+[  96]        :                                       ; Step 3: Main Menu
+[  97]        :                                       ; ----------------
+[  98]    0303:                                       MENU:
+[  99]    0303: BA 85 00                              MOV DX, OFFSET msg_menu
+[ 100]    0306: B4 09                                 MOV AH, 09H
+[ 101]    0308: CD 21                                 INT 21H
+[ 102]        :                                       
+[ 103]    030A: B4 01                                 MOV AH, 01H
+[ 104]    030C: CD 21                                 INT 21H
+[ 105]    030E: 3C 31                                 CMP AL, '1'
+[ 106]    0310: 74 18                                 JE DEPOSIT
+[ 107]    0312: 3C 32                                 CMP AL, '2'
+[ 108]    0314: 74 44                                 JE WITHDRAW
+[ 109]    0316: 3C 33                                 CMP AL, '3'
+[ 110]    0318: 75 03 E9 C7 00                        JE EXIT
+[ 111]    031D: 3C 34                                 CMP AL, '4'
+[ 112]    031F: 75 03 E9 9E 00                        JE CHANGE_PIN
+[ 113]    0324: 3C 35                                 CMP AL, '5'
+[ 114]    0326: 74 71                                 JE SHOW_BAL
+[ 115]    0328: EB D9                                 JMP MENU
+[ 116]        :                                       
+[ 117]        :                                       ; ----------------
+[ 118]        :                                       ; Step 4: Deposit
+[ 119]        :                                       ; ----------------
+[ 120]    032A:                                       DEPOSIT:
+[ 121]        :                                       ; Display deposit prompt
+[ 122]    032A: BA D5 00                              MOV DX, OFFSET msg_deposit
+[ 123]    032D: B4 09                                 MOV AH, 09H
+[ 124]    032F: CD 21                                 INT 21H
+[ 125]        :                                       
+[ 126]        :                                       ; Initialize variables
+[ 127]    0331: 33 DB                                 XOR BX, BX        ; BX will hold our running total (temp_amount)
+[ 128]        :                                       
+[ 129]    0333:                                       READ_DIGIT:
+[ 130]        :                                       ; Read one character
+[ 131]    0333: B4 01                                 MOV AH, 01H
+[ 132]    0335: CD 21                                 INT 21H
+[ 133]        :                                       
+[ 134]        :                                       ; Check for ENTER key (end input)
+[ 135]    0337: 3C 0D                                 CMP AL, 13
+[ 136]    0339: 74 15                                 JE .ADD_TO_BALANCE
+[ 137]        :                                       
+[ 138]        :                                       ; Convert ASCII to digit (0-9)
+[ 139]    033B: 2C 30                                 SUB AL, '0'
+[ 140]    033D: 32 E4                                 XOR AH, AH        ; AX = digit (0-9)
+[ 141]        :                                       
+[ 142]        :                                       ; temp_amount = temp_amount * 10 + new_digit
+[ 143]    033F: B9 0A 00                              MOV CX, 10
+[ 144]    0342: 8B D3                                 MOV DX, BX        ; Save current amount
+[ 145]    0344: 8B D8                                 MOV BX, AX        ; Save new digit
+[ 146]    0346: 8B C2                                 MOV AX, DX        ; AX = current amount
+[ 147]    0348: F7 E1                                 MUL CX            ; AX = AX * 10
+[ 148]    034A: 03 C3                                 ADD AX, BX        ; Add the new digit
+[ 149]    034C: 8B D8                                 MOV BX, AX        ; Store back in BX
+[ 150]        :                                       
+[ 151]    034E: EB E3                                 JMP READ_DIGIT
+[ 152]        :                                       
+[ 153]    0350:                                       .ADD_TO_BALANCE:
+[ 154]        :                                       ; Add to balance
+[ 155]    0350: A1 8D 01                              MOV AX, balance
+[ 156]    0353: 03 C3                                 ADD AX, BX
+[ 157]    0355: A3 8D 01                              MOV balance, AX
+[ 158]        :                                       
+[ 159]        :                                       ; Show new balance
+[ 160]    0358: EB A9                                 JMP MENU
+[ 161]        :                                       
+[ 162]        :                                       ; ----------------
+[ 163]        :                                       ; Step 5: Withdraw
+[ 164]        :                                       ; ----------------
+[ 165]    035A:                                       WITHDRAW:
+[ 166]        :                                       ; Display withdraw prompt
+[ 167]    035A: BA F1 00                              MOV DX, OFFSET msg_withdraw
+[ 168]    035D: B4 09                                 MOV AH, 09H
+[ 169]    035F: CD 21                                 INT 21H
+[ 170]        :                                       
+[ 171]        :                                       ; Initialize BX to 0 without XOR
+[ 172]    0361: BB 00 00                              MOV BX, 0        ; BX will hold our running total (temp_amount)
+[ 173]        :                                       
+[ 174]    0364:                                       READ_WITHDRAW_DIGIT:
+[ 175]        :                                       ; Read one character
+[ 176]    0364: B4 01                                 MOV AH, 01H
+[ 177]    0366: CD 21                                 INT 21H
+[ 178]        :                                       
+[ 179]        :                                       ; Check for ENTER key (end input)
+[ 180]    0368: 3C 0D                                 CMP AL, 13
+[ 181]    036A: 74 16                                 JE .CHECK_WITHDRAWAL
+[ 182]        :                                       
+[ 183]        :                                       ; Convert ASCII to digit (0-9)
+[ 184]    036C: 2C 30                                 SUB AL, '0'
+[ 185]    036E: B4 00                                 MOV AH, 0        ; Clear AH (alternative to XOR AH,AH)
+[ 186]    0370: A3 F7 00                              MOV [temp_digit], AX ; Store digit temporarily
+[ 187]        :                                       
+[ 188]        :                                       ; temp_amount = temp_amount * 10 + new_digit
+[ 189]    0373: 8B C3                                 MOV AX, BX       ; Move current amount to AX
+[ 190]    0375: B9 0A 00                              MOV CX, 10
+[ 191]    0378: F7 E1                                 MUL CX           ; AX = AX * 10
+[ 192]    037A: 03 06 F7 00                           ADD AX, [temp_digit] ; Add the new digit
+[ 193]    037E: 8B D8                                 MOV BX, AX       ; Store back in BX
+[ 194]        :                                       
+[ 195]    0380: EB E2                                 JMP READ_WITHDRAW_DIGIT
+[ 196]        :                                       
+[ 197]    0382:                                       .CHECK_WITHDRAWAL:
+[ 198]        :                                       ; Check if sufficient funds
+[ 199]    0382: A1 8D 01                              MOV AX, balance
+[ 200]    0385: 3B C3                                 CMP AX, BX
+[ 201]    0387: 7C 07                                 JL .INSUFFICIENT_FUNDS
+[ 202]        :                                       
+[ 203]        :                                       ; Subtract from balance
+[ 204]    0389: 2B C3                                 SUB AX, BX
+[ 205]    038B: A3 8D 01                              MOV balance, AX
+[ 206]        :                                       
+[ 207]        :                                       ; Show new balance
+[ 208]    038E: EB 09                                 JMP SHOW_BAL
+[ 209]        :                                       
+[ 210]    0390:                                       .INSUFFICIENT_FUNDS:
+[ 211]    0390: BA 0E 01                              MOV DX, OFFSET msg_insuff
+[ 212]    0393: B4 09                                 MOV AH, 09H
+[ 213]    0395: CD 21                                 INT 21H
+[ 214]        :                                       
+[ 215]        :                                       ; Add to your data section:
+[ 216]    0397: 00 00                                 temp_digit dw 0      ; Temporary storage for digit
+[ 217]        :                                       ; ----------------
+[ 218]        :                                       ; Step 6: Show Balance
+[ 219]        :                                       ; ----------------
+[ 220]    0399:                                       SHOW_BAL:
+[ 221]    0399: BA 24 01                              MOV DX, OFFSET msg_balance
+[ 222]    039C: B4 09                                 MOV AH, 09H
+[ 223]    039E: CD 21                                 INT 21H
+[ 224]        :                                       
+[ 225]    03A0: A1 8D 01                              MOV AX, balance
+[ 226]    03A3: B9 00 00                              MOV CX, 0
+[ 227]    03A6: BB 0A 00                              MOV BX, 10
+[ 228]    03A9:                                       PUSH_LOOP:
+[ 229]    03A9: BA 00 00                              MOV DX, 0
+[ 230]    03AC: F7 F3                                 DIV BX
+[ 231]    03AE: 52                                    PUSH DX
+[ 232]    03AF: 41                                    INC CX
+[ 233]    03B0: 3D 00 00                              CMP AX, 0
+[ 234]    03B3: 75 F4                                 JNE PUSH_LOOP
+[ 235]        :                                       
+[ 236]    03B5:                                       POP_LOOP:
+[ 237]    03B5: 5A                                    POP DX
+[ 238]    03B6: 80 C2 30                              ADD DL, '0'
+[ 239]    03B9: B4 02                                 MOV AH, 02H
+[ 240]    03BB: CD 21                                 INT 21H
+[ 241]    03BD: E2 F6                                 LOOP POP_LOOP
+[ 242]        :                                       
+[ 243]    03BF: E9 41 FF                              JMP MENU
+[ 244]        :                                       
+[ 245]        :                                       ; ----------------
+[ 246]        :                                       ; Step 7: Change PIN
+[ 247]        :                                       ; ----------------
+[ 248]    03C2:                                       CHANGE_PIN:
+[ 249]    03C2: BA 4E 01                              MOV DX, OFFSET msg_change_pin
+[ 250]    03C5: B4 09                                 MOV AH, 09H
+[ 251]    03C7: CD 21                                 INT 21H
+[ 252]        :                                       
+[ 253]    03C9: BE 00 00                              MOV SI, 0
+[ 254]    03CC:                                       NEW_PIN_INPUT:
+[ 255]    03CC: B4 01                                 MOV AH, 01H
+[ 256]    03CE: CD 21                                 INT 21H
+[ 257]    03D0: 88 84 84 01                           MOV correct_pin[SI], AL
+[ 258]    03D4: 46                                    INC SI
+[ 259]    03D5: 83 FE 04                              CMP SI, 4
+[ 260]    03D8: 75 F2                                 JNE NEW_PIN_INPUT
+[ 261]        :                                       
+[ 262]    03DA: BA 68 01                              MOV DX, OFFSET msg_pin_changed
+[ 263]    03DD: B4 09                                 MOV AH, 09H
+[ 264]    03DF: CD 21                                 INT 21H
+[ 265]        :                                       
+[ 266]    03E1: E9 D0 FE                              JMP AUTH
+[ 267]        :                                       
+[ 268]        :                                       ; ----------------
+[ 269]        :                                       ; Step 8: Exit
+[ 270]        :                                       ; ----------------
+[ 271]    03E4:                                       EXIT:
+[ 272]    03E4: BA 38 01                              MOV DX, OFFSET msg_exit
+[ 273]    03E7: B4 09                                 MOV AH, 09H
+[ 274]    03E9: CD 21                                 INT 21H
+[ 275]        :                                       
+[ 276]    03EB: B8 00 4C                              MOV AX, 4C00H
+[ 277]    03EE: CD 21                                 INT 21H
+[ 278]        :                                       MAIN ENDP
+[ 279]        :                                       END MAIN
+[ 280]        :                                       
+ 
+===================================================================================================
+ 
+EXE HEADER - bytes from 0000 to 01FF inclusive.
+
+0000: 4D      -   exe signature (M)
+0001: 5A      -   exe signature (Z)
+0002: F0      -   bytes on last page (l.byte)
+0003: 01      -   bytes on last page (h.byte)
+0004: 03      -   512 byte pages in file (l.byte)
+0005: 00      -   512 byte pages in file (h.byte)
+0006: 01      -   relocations (l.byte)
+0007: 00      -   relocations (h.byte)
+0008: 20      -   paragraphs in header (l.byte)
+0009: 00      -   paragraphs in header (h.byte)
+000A: 00      -   minimum memory (l.byte)
+000B: 00      -   minimum memory (h.byte)
+000C: FF      -   maximum memory (l.byte)
+000D: FF      -   maximum memory (h.byte)
+000E: 00      -   SS - stack segment (l.byte)
+000F: 00      -   SS - stack segment (h.byte)
+0010: 00      -   SP - stack pointer (l.byte)
+0011: 01      -   SP - stack pointer (h.byte)
+0012: 83      -   check sum (l.byte)
+0013: 03      -   check sum (h.byte)
+0014: 00      -   IP - instruction pointer (l.byte)
+0015: 00      -   IP - instruction pointer (h.byte)
+0016: 2A      -   CS - code segment (l.byte)
+0017: 00      -   CS - code segment (h.byte)
+0018: 1E      -   relocation table adress (l.byte)
+0019: 00      -   relocation table adress (h.byte)
+001A: 00      -   overlay number (l.byte)
+001B: 00      -   overlay number (h.byte)
+001C: 01      -   signature (l.byte)
+001D: 00      -   signature (h.byte)
+001E: 01      -   relocation table - offset inside segment (l.byte)
+001F: 00      -   relocation table - offset inside segment (h.byte)
+0020: 2A      -   relocation table - segment anchor (l.byte)
+0021: 00      -   relocation table - segment anchor (h.byte)
+0022 to 01FF  -   reserved relocation area  (00) 
+
+
+
+
+===================================================================================================

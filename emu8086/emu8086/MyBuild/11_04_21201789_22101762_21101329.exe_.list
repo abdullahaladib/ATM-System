@@ -1,0 +1,469 @@
+EMU8086 GENERATED LISTING. MACHINE CODE <- SOURCE.
+ 
+11_04_21201789_22101762_21101329.exe_ -- emu8086 assembler version: 4.08  
+ 
+[ 4/15/2026  --  3:12:03 PM ] 
+ 
+===================================================================================================
+[LINE]     LOC: MACHINE CODE                          SOURCE
+===================================================================================================
+ 
+[   1]        :                                       .MODEL SMALL
+[   2]        :                                       .STACK 100H
+[   3]        :                                       
+[   4]        :                                       .DATA
+[   5]        :                                       ; --- UI MESSAGES ---
+[   6]    0100: 0D 0A 2D 2D 2D 20 41 54 4D 20 53 59   msg_insert      db 13,10,'--- ATM SYSTEM ---',13,10,'Insert your card (press ENTER)...$'
+                53 54 45 4D 20 2D 2D 2D 0D 0A 49 6E 
+                73 65 72 74 20 79 6F 75 72 20 63 61 
+                72 64 20 28 70 72 65 73 73 20 45 4E 
+                54 45 52 29 2E 2E 2E 24             
+[   7]    0138: 0D 0A 45 6E 74 65 72 20 34 2D 64 69   msg_pin         db 13,10,'Enter 4-digit PIN: $'
+                67 69 74 20 50 49 4E 3A 20 24       
+[   8]    014E: 0D 0A 49 6E 63 6F 72 72 65 63 74 20   msg_wrong_pin   db 13,10,'Incorrect PIN. Try again.',13,10,'$'
+                50 49 4E 2E 20 54 72 79 20 61 67 61 
+                69 6E 2E 0D 0A 24                   
+[   9]    016C: 0D 0A 54 6F 6F 20 6D 61 6E 79 20 69   msg_blocked     db 13,10,'Too many incorrect attempts. Card blocked.$'
+                6E 63 6F 72 72 65 63 74 20 61 74 74 
+                65 6D 70 74 73 2E 20 43 61 72 64 20 
+                62 6C 6F 63 6B 65 64 2E 24          
+[  10]    0199: 0D 0A 0D 0A 5B 21 5D 20 53 45 53 53   msg_timeout     db 13,10,13,10,'[!] SESSION EXPIRED DUE TO INACTIVITY.',13,10,'$'
+                49 4F 4E 20 45 58 50 49 52 45 44 20 
+                44 55 45 20 54 4F 20 49 4E 41 43 54 
+                49 56 49 54 59 2E 0D 0A 24          
+[  11]        :                                       
+[  12]    01C6: 0D 0A 0D 0A 2D 2D 2D 20 4D 41 49 4E   msg_menu        db 13,10,13,10,'--- MAIN MENU ---'
+                20 4D 45 4E 55 20 2D 2D 2D          
+[  13]    01DB: 0D 0A 31 2E 20 44 65 70 6F 73 69 74   db 13,10,'1. Deposit'
+                                                    
+[  14]    01E7: 0D 0A 32 2E 20 57 69 74 68 64 72 61   db 13,10,'2. Withdraw'
+                77                                  
+[  15]    01F4: 0D 0A 33 2E 20 45 78 69 74            db 13,10,'3. Exit'
+[  16]    01FD: 0D 0A 34 2E 20 43 68 61 6E 67 65 20   db 13,10,'4. Change PIN'
+                50 49 4E                            
+[  17]    020C: 0D 0A 35 2E 20 42 61 6C 61 6E 63 65   db 13,10,'5. Balance Inquiry'
+                20 49 6E 71 75 69 72 79             
+[  18]    0220: 0D 0A 36 2E 20 54 72 61 6E 73 61 63   db 13,10,'6. Transaction History'
+                74 69 6F 6E 20 48 69 73 74 6F 72 79 
+                                                    
+[  19]    0238: 0D 0A 43 68 6F 69 63 65 3A 20 24      db 13,10,'Choice: $'
+[  20]        :                                       
+[  21]    0243: 0D 0A 45 6E 74 65 72 20 61 6D 6F 75   msg_deposit     db 13,10,'Enter amount to deposit: $'
+                6E 74 20 74 6F 20 64 65 70 6F 73 69 
+                74 3A 20 24                         
+[  22]    025F: 0D 0A 45 6E 74 65 72 20 61 6D 6F 75   msg_withdraw    db 13,10,'Enter amount to withdraw: $'
+                6E 74 20 74 6F 20 77 69 74 68 64 72 
+                61 77 3A 20 24                      
+[  23]    027C: 0D 0A 45 72 72 6F 72 3A 20 49 6E 73   msg_insuff      db 13,10,'Error: Insufficient funds.$'
+                75 66 66 69 63 69 65 6E 74 20 66 75 
+                6E 64 73 2E 24                      
+[  24]    0299: 0D 0A 43 75 72 72 65 6E 74 20 62 61   msg_balance     db 13,10,'Current balance: $'
+                6C 61 6E 63 65 3A 20 24             
+[  25]    02AD: 0D 0A 54 68 61 6E 6B 20 79 6F 75 2E   msg_exit        db 13,10,'Thank you. Goodbye.$'
+                20 47 6F 6F 64 62 79 65 2E 24       
+[  26]        :                                       
+[  27]    02C3: 0D 0A 45 6E 74 65 72 20 63 75 72 72   msg_curr_pin    db 13,10,'Enter current PIN to verify: $'
+                65 6E 74 20 50 49 4E 20 74 6F 20 76 
+                65 72 69 66 79 3A 20 24             
+[  28]    02E3: 0D 0A 45 6E 74 65 72 20 4E 45 57 20   msg_new_pin     db 13,10,'Enter NEW 4-digit PIN: $'
+                34 2D 64 69 67 69 74 20 50 49 4E 3A 
+                20 24                               
+[  29]    02FD: 0D 0A 50 49 4E 20 63 68 61 6E 67 65   msg_pin_changed db 13,10,'PIN changed! Logging out...$'
+                64 21 20 4C 6F 67 67 69 6E 67 20 6F 
+                75 74 2E 2E 2E 24                   
+[  30]        :                                       
+[  31]    031B: 0D 0A 2D 2D 2D 20 52 65 63 65 6E 74   msg_history     db 13,10,'--- Recent Transactions ---$'
+                20 54 72 61 6E 73 61 63 74 69 6F 6E 
+                73 20 2D 2D 2D 24                   
+[  32]    0339: 0D 0A 44 65 70 6F 73 69 74 3A 20 20   msg_dep         db 13,10,'Deposit:  $'
+                24                                  
+[  33]    0346: 0D 0A 57 69 74 68 64 72 61 77 3A 20   msg_wit         db 13,10,'Withdraw: $'
+                24                                  
+[  34]    0353: 0D 0A 4E 6F 20 74 72 61 6E 73 61 63   msg_none        db 13,10,'No transactions recorded.$'
+                74 69 6F 6E 73 20 72 65 63 6F 72 64 
+                65 64 2E 24                         
+[  35]        :                                       
+[  36]        :                                       ; --- DATA VARIABLES ---
+[  37]    036F: 31 32 33 34                           correct_pin     db '1234'
+[  38]    0373: 00 00 00 00                           entered_pin     db 4 dup(0)
+[  39]    0377: 03                                    attempts        db 3
+[  40]    0378: E8 03                                 balance         dw 1000
+[  41]    037A: 00 00                                 start_ticks     dw 0          ; Stores the clock value when waiting starts
+[  42]        :                                       
+[  43]    037C: 00 00 00 00 00                        trans_type      db 5 dup(?)
+[  44]    0381: 00 00 00 00 00 00 00 00 00 00         trans_amount    dw 5 dup(?)
+[  45]    038B: 00 00                                 trans_count     dw 0
+[  46]        :                                       
+[  47]        :                                       .CODE
+[  48]    0390:                                       MAIN PROC
+[  49]    0390: B8 10 00                              MOV AX, @DATA
+[  50]    0393: 8E D8                                 MOV DS, AX
+[  51]        :                                       
+[  52]    0395:                                       START_SCREEN:
+[  53]    0395: BA 00 00                              LEA DX, msg_insert
+[  54]    0398: B4 09                                 MOV AH, 09H
+[  55]    039A: CD 21                                 INT 21H
+[  56]        :                                       
+[  57]    039C:                                       WAIT_ENTER:
+[  58]    039C: B4 01                                 MOV AH, 01H
+[  59]    039E: CD 21                                 INT 21H
+[  60]    03A0: 3C 0D                                 CMP AL, 13
+[  61]    03A2: 75 F8                                 JNE WAIT_ENTER
+[  62]        :                                       
+[  63]        :                                       ; =========================================================
+[  64]        :                                       ; FEATURE 1: PIN AUTHENTICATION - Abdullah Al Adib
+[  65]        :                                       ; =========================================================
+[  66]    03A4:                                       AUTH:
+[  67]    03A4: 80 3E 77 02 00                        CMP attempts, 0
+[  68]    03A9: 7E 4A                                 JLE BLOCKED
+[  69]        :                                       
+[  70]    03AB: BA 38 00                              LEA DX, msg_pin
+[  71]    03AE: B4 09                                 MOV AH, 09H
+[  72]    03B0: CD 21                                 INT 21H
+[  73]        :                                       
+[  74]    03B2: B4 0C                                 MOV AH, 0CH ; Clear buffer
+[  75]    03B4: B0 00                                 MOV AL, 0
+[  76]    03B6: CD 21                                 INT 21H
+[  77]        :                                       
+[  78]    03B8: BE 00 00                              MOV SI, 0
+[  79]    03BB:                                       READ_PIN_LOOP:
+[  80]    03BB: E8 8D 01                              CALL GET_KEY_TIMEOUT  ; Custom procedure with 2-min timer
+[  81]    03BE: 88 84 73 02                           MOV entered_pin[SI], AL
+[  82]        :                                       
+[  83]        :                                       ; Echo character manually
+[  84]    03C2: 8A D0                                 MOV DL, AL
+[  85]    03C4: B4 02                                 MOV AH, 02H
+[  86]    03C6: CD 21                                 INT 21H
+[  87]        :                                       
+[  88]    03C8: 46                                    INC SI
+[  89]    03C9: 83 FE 04                              CMP SI, 4
+[  90]    03CC: 75 ED                                 JNE READ_PIN_LOOP
+[  91]        :                                       
+[  92]        :                                       ; Compare Logic
+[  93]    03CE: BE 00 00                              MOV SI, 0
+[  94]    03D1: B9 04 00                              MOV CX, 4
+[  95]    03D4:                                       CHECK_PIN:
+[  96]    03D4: 8A 84 73 02                           MOV AL, entered_pin[SI]
+[  97]    03D8: 3A 84 6F 02                           CMP AL, correct_pin[SI]
+[  98]    03DC: 75 0A                                 JNE WRONG_PIN
+[  99]    03DE: 46                                    INC SI
+[ 100]    03DF: E2 F3                                 LOOP CHECK_PIN
+[ 101]        :                                       
+[ 102]    03E1: C6 06 77 02 03                        MOV attempts, 3
+[ 103]    03E6: EB 17                                 JMP MENU
+[ 104]        :                                       
+[ 105]    03E8:                                       WRONG_PIN:
+[ 106]    03E8: FE 0E 77 02                           DEC attempts
+[ 107]    03EC: BA 4E 00                              LEA DX, msg_wrong_pin
+[ 108]    03EF: B4 09                                 MOV AH, 09H
+[ 109]    03F1: CD 21                                 INT 21H
+[ 110]    03F3: EB AF                                 JMP AUTH
+[ 111]        :                                       
+[ 112]    03F5:                                       BLOCKED:
+[ 113]    03F5: BA 6C 00                              LEA DX, msg_blocked
+[ 114]    03F8: B4 09                                 MOV AH, 09H
+[ 115]    03FA: CD 21                                 INT 21H
+[ 116]    03FC: E9 47 01                              JMP TERMINATE
+[ 117]        :                                       
+[ 118]        :                                       ; =========================================================
+[ 119]        :                                       ; MAIN MENU LOGIC
+[ 120]        :                                       ; =========================================================
+[ 121]    03FF:                                       MENU:
+[ 122]    03FF: BA C6 00                              LEA DX, msg_menu
+[ 123]    0402: B4 09                                 MOV AH, 09H
+[ 124]    0404: CD 21                                 INT 21H
+[ 125]        :                                       
+[ 126]    0406: E8 42 01                              CALL GET_KEY_TIMEOUT
+[ 127]    0409: 3C 31                                 CMP AL, '1'
+[ 128]    040B: 74 1C                                 JE DEPOSIT_FEAT
+[ 129]    040D: 3C 32                                 CMP AL, '2'
+[ 130]    040F: 74 44                                 JE WITHDRAW_FEAT
+[ 131]    0411: 3C 33                                 CMP AL, '3'
+[ 132]    0413: 75 03 E9 27 01                        JE EXIT_FEAT
+[ 133]    0418: 3C 34                                 CMP AL, '4'
+[ 134]    041A: 75 03 E9 C8 00                        JE CHANGE_PIN_FEAT
+[ 135]    041F: 3C 35                                 CMP AL, '5'
+[ 136]    0421: 74 6F                                 JE BALANCE_FEAT
+[ 137]    0423: 3C 36                                 CMP AL, '6'
+[ 138]    0425: 74 7B                                 JE HISTORY_FEAT
+[ 139]    0427: EB D6                                 JMP MENU
+[ 140]        :                                       
+[ 141]        :                                       ; =========================================================
+[ 142]        :                                       ; FEATURE 3 & 4 (DEPOSIT/WITHDRAW)
+[ 143]        :                                       ; =========================================================
+[ 144]    0429:                                       DEPOSIT_FEAT:
+[ 145]    0429: BA 43 01                              LEA DX, msg_deposit
+[ 146]    042C: B4 09                                 MOV AH, 09H
+[ 147]    042E: CD 21                                 INT 21H
+[ 148]    0430: E8 3E 01                              CALL READ_NUM_TIMEOUT
+[ 149]    0433: 8B D8                                 MOV BX, AX
+[ 150]    0435: 01 1E 78 02                           ADD balance, BX
+[ 151]    0439: 8B 36 8B 02                           MOV SI, trans_count
+[ 152]    043D: 83 FE 05                              CMP SI, 5
+[ 153]    0440: 7D BD                                 JGE MENU
+[ 154]    0442: C6 84 7C 02 44                        MOV trans_type[SI], 'D'
+[ 155]    0447: 8B FE                                 MOV DI, SI
+[ 156]    0449: D1 E7                                 SHL DI, 1
+[ 157]    044B: 89 9D 81 02                           MOV trans_amount[DI], BX
+[ 158]    044F: FF 06 8B 02                           INC trans_count
+[ 159]    0453: EB AA                                 JMP MENU
+[ 160]        :                                       
+[ 161]    0455:                                       WITHDRAW_FEAT:
+[ 162]    0455: BA 5F 01                              LEA DX, msg_withdraw
+[ 163]    0458: B4 09                                 MOV AH, 09H
+[ 164]    045A: CD 21                                 INT 21H
+[ 165]    045C: E8 12 01                              CALL READ_NUM_TIMEOUT
+[ 166]    045F: 8B D8                                 MOV BX, AX
+[ 167]    0461: A1 78 02                              MOV AX, balance
+[ 168]    0464: 3B C3                                 CMP AX, BX
+[ 169]    0466: 7C 20                                 JL INSUFFICIENT
+[ 170]    0468: 29 1E 78 02                           SUB balance, BX
+[ 171]    046C: 8B 36 8B 02                           MOV SI, trans_count
+[ 172]    0470: 83 FE 05                              CMP SI, 5
+[ 173]    0473: 7D 1D                                 JGE BALANCE_FEAT
+[ 174]    0475: C6 84 7C 02 57                        MOV trans_type[SI], 'W'
+[ 175]    047A: 8B FE                                 MOV DI, SI
+[ 176]    047C: D1 E7                                 SHL DI, 1
+[ 177]    047E: 89 9D 81 02                           MOV trans_amount[DI], BX
+[ 178]    0482: FF 06 8B 02                           INC trans_count
+[ 179]    0486: EB 0A                                 JMP BALANCE_FEAT
+[ 180]        :                                       
+[ 181]    0488:                                       INSUFFICIENT:
+[ 182]    0488: BA 7C 01                              LEA DX, msg_insuff
+[ 183]    048B: B4 09                                 MOV AH, 09H
+[ 184]    048D: CD 21                                 INT 21H
+[ 185]    048F: E9 6D FF                              JMP MENU
+[ 186]        :                                       
+[ 187]        :                                       ; =========================================================
+[ 188]        :                                       ; FEATURE 2: HISTORY & BALANCE
+[ 189]        :                                       ; =========================================================
+[ 190]    0492:                                       BALANCE_FEAT:
+[ 191]    0492: BA 99 01                              LEA DX, msg_balance
+[ 192]    0495: B4 09                                 MOV AH, 09H
+[ 193]    0497: CD 21                                 INT 21H
+[ 194]    0499: A1 78 02                              MOV AX, balance
+[ 195]    049C: E8 F7 00                              CALL PRINT_NUM
+[ 196]    049F: E9 5D FF                              JMP MENU
+[ 197]        :                                       
+[ 198]    04A2:                                       HISTORY_FEAT:
+[ 199]    04A2: 8B 0E 8B 02                           MOV CX, trans_count
+[ 200]    04A6: 83 F9 00                              CMP CX, 0
+[ 201]    04A9: 74 32                                 JE NO_HISTORY
+[ 202]    04AB: BA 1B 02                              LEA DX, msg_history
+[ 203]    04AE: B4 09                                 MOV AH, 09H
+[ 204]    04B0: CD 21                                 INT 21H
+[ 205]    04B2: BE 00 00                              MOV SI, 0
+[ 206]    04B5: BF 00 00                              MOV DI, 0
+[ 207]    04B8:                                       HIST_LOOP:
+[ 208]    04B8: 51                                    PUSH CX
+[ 209]    04B9: 80 BC 7C 02 44                        CMP trans_type[SI], 'D'
+[ 210]    04BE: 74 05                                 JE PRINT_DEP
+[ 211]    04C0: BA 46 02                              LEA DX, msg_wit
+[ 212]    04C3: EB 03                                 JMP DISP_HIST
+[ 213]    04C5:                                       PRINT_DEP:
+[ 214]    04C5: BA 39 02                              LEA DX, msg_dep
+[ 215]    04C8:                                       DISP_HIST:
+[ 216]    04C8: B4 09                                 MOV AH, 09H
+[ 217]    04CA: CD 21                                 INT 21H
+[ 218]    04CC: 8B 85 81 02                           MOV AX, trans_amount[DI]
+[ 219]    04D0: E8 C3 00                              CALL PRINT_NUM
+[ 220]    04D3: 46                                    INC SI
+[ 221]    04D4: 83 C7 02                              ADD DI, 2
+[ 222]    04D7: 59                                    POP CX
+[ 223]    04D8: E2 DE                                 LOOP HIST_LOOP
+[ 224]    04DA: E9 22 FF                              JMP MENU
+[ 225]    04DD:                                       NO_HISTORY:
+[ 226]    04DD: BA 53 02                              LEA DX, msg_none
+[ 227]    04E0: B4 09                                 MOV AH, 09H
+[ 228]    04E2: CD 21                                 INT 21H
+[ 229]    04E4: E9 18 FF                              JMP MENU
+[ 230]        :                                       
+[ 231]        :                                       ; =========================================================
+[ 232]        :                                       ; FEATURE 5: CHANGE PIN
+[ 233]        :                                       ; =========================================================
+[ 234]    04E7:                                       CHANGE_PIN_FEAT:
+[ 235]    04E7: BA C3 01                              LEA DX, msg_curr_pin
+[ 236]    04EA: B4 09                                 MOV AH, 09H
+[ 237]    04EC: CD 21                                 INT 21H
+[ 238]    04EE: BE 00 00                              MOV SI, 0
+[ 239]    04F1:                                       VERIFY_OLD:
+[ 240]    04F1: E8 57 00                              CALL GET_KEY_TIMEOUT
+[ 241]        :                                       ; Echo manually
+[ 242]    04F4: 8A D0                                 MOV DL, AL
+[ 243]    04F6: B4 02                                 MOV AH, 02H
+[ 244]    04F8: CD 21                                 INT 21H
+[ 245]    04FA: 3A 84 6F 02                           CMP AL, correct_pin[SI]
+[ 246]    04FE: 74 03 E9 E5 FE                        JNE WRONG_PIN
+[ 247]    0503: 46                                    INC SI
+[ 248]    0504: 83 FE 04                              CMP SI, 4
+[ 249]    0507: 75 E8                                 JNE VERIFY_OLD
+[ 250]        :                                       
+[ 251]    0509: BA E3 01                              LEA DX, msg_new_pin
+[ 252]    050C: B4 09                                 MOV AH, 09H
+[ 253]    050E: CD 21                                 INT 21H
+[ 254]    0510: BE 00 00                              MOV SI, 0
+[ 255]    0513:                                       SET_NEW:
+[ 256]    0513: E8 35 00                              CALL GET_KEY_TIMEOUT
+[ 257]        :                                       ; Echo manually
+[ 258]    0516: 8A D0                                 MOV DL, AL
+[ 259]    0518: B4 02                                 MOV AH, 02H
+[ 260]    051A: CD 21                                 INT 21H
+[ 261]    051C: 88 84 6F 02                           MOV correct_pin[SI], AL
+[ 262]    0520: 46                                    INC SI
+[ 263]    0521: 83 FE 04                              CMP SI, 4
+[ 264]    0524: 75 ED                                 JNE SET_NEW
+[ 265]        :                                       
+[ 266]    0526: BA FD 01                              LEA DX, msg_pin_changed
+[ 267]    0529: B4 09                                 MOV AH, 09H
+[ 268]    052B: CD 21                                 INT 21H
+[ 269]    052D: E9 74 FE                              JMP AUTH
+[ 270]        :                                       
+[ 271]        :                                       ; =========================================================
+[ 272]        :                                       ; FEATURE 6: EXIT & TIMEOUT HANDLER
+[ 273]        :                                       ; =========================================================
+[ 274]    0530:                                       SESSION_EXPIRED:
+[ 275]    0530: BA 99 00                              LEA DX, msg_timeout
+[ 276]    0533: B4 09                                 MOV AH, 09H
+[ 277]    0535: CD 21                                 INT 21H
+[ 278]    0537: C6 06 77 02 03                        MOV attempts, 3 ; Reset for next user
+[ 279]    053C: E9 56 FE                              JMP START_SCREEN
+[ 280]        :                                       
+[ 281]    053F:                                       EXIT_FEAT:
+[ 282]    053F: BA AD 01                              LEA DX, msg_exit
+[ 283]    0542: B4 09                                 MOV AH, 09H
+[ 284]    0544: CD 21                                 INT 21H
+[ 285]    0546:                                       TERMINATE:
+[ 286]    0546: B8 00 4C                              MOV AX, 4C00H
+[ 287]    0549: CD 21                                 INT 21H
+[ 288]        :                                       
+[ 289]        :                                       MAIN ENDP
+[ 290]        :                                       
+[ 291]        :                                       ; --- HELPERS ---
+[ 292]        :                                       
+[ 293]        :                                       ; Gets one character with a 2-minute timer logic
+[ 294]    054B:                                       GET_KEY_TIMEOUT PROC
+[ 295]        :                                       ; Get current clock ticks
+[ 296]    054B: B4 00                                 MOV AH, 00H
+[ 297]    054D: CD 1A                                 INT 1AH
+[ 298]    054F: 89 16 7A 02                           MOV [start_ticks], DX
+[ 299]    0553:                                       POLL_KEY:
+[ 300]        :                                       ; Check if key pressed (Non-blocking)
+[ 301]    0553: B4 01                                 MOV AH, 01H
+[ 302]    0555: CD 16                                 INT 16H
+[ 303]    0557: 75 10                                 JNZ KEY_HIT  ; If ZF=0, a key is waiting
+[ 304]        :                                       
+[ 305]        :                                       ; No key pressed, check time difference
+[ 306]    0559: B4 00                                 MOV AH, 00H
+[ 307]    055B: CD 1A                                 INT 1AH
+[ 308]    055D: 2B 16 7A 02                           SUB DX, [start_ticks]
+[ 309]        :                                       
+[ 310]        :                                       ; 120 seconds * 18.2 = 2184 ticks
+[ 311]    0561: 81 FA B6 00                           CMP DX, 182
+[ 312]    0565: 77 07                                 JA SESSION_EXPIRED_JUMP
+[ 313]    0567: EB EA                                 JMP POLL_KEY
+[ 314]        :                                       
+[ 315]    0569:                                       KEY_HIT:
+[ 316]        :                                       ; Key is waiting, read it into AL
+[ 317]    0569: B4 00                                 MOV AH, 00H
+[ 318]    056B: CD 16                                 INT 16H
+[ 319]    056D: C3                                    RET
+[ 320]        :                                       
+[ 321]    056E:                                       SESSION_EXPIRED_JUMP:
+[ 322]        :                                       ; We need a far jump if code segment is large, but JMP is fine here
+[ 323]    056E: 58                                    POP AX ; Clean return address from stack before jumping
+[ 324]    056F: EB BF                                 JMP SESSION_EXPIRED
+[ 325]        :                                       GET_KEY_TIMEOUT ENDP
+[ 326]        :                                       
+[ 327]        :                                       ; Multi-digit number input with timeout support
+[ 328]    0571:                                       READ_NUM_TIMEOUT PROC
+[ 329]    0571: 33 DB                                 XOR BX, BX
+[ 330]    0573:                                       RN_LOOP:
+[ 331]    0573: E8 D5 FF                              CALL GET_KEY_TIMEOUT
+[ 332]    0576: 3C 0D                                 CMP AL, 13   ; Enter
+[ 333]    0578: 74 19                                 JE RN_EXIT
+[ 334]        :                                       
+[ 335]        :                                       ; Echo manually
+[ 336]    057A: 8A D0                                 MOV DL, AL
+[ 337]    057C: B4 02                                 MOV AH, 02H
+[ 338]    057E: CD 21                                 INT 21H
+[ 339]        :                                       
+[ 340]    0580: 2C 30                                 SUB AL, '0'
+[ 341]    0582: B4 00                                 MOV AH, 0
+[ 342]    0584: 8B C8                                 MOV CX, AX
+[ 343]    0586: 8B C3                                 MOV AX, BX
+[ 344]    0588: BA 0A 00                              MOV DX, 10
+[ 345]    058B: F7 E2                                 MUL DX
+[ 346]    058D: 03 C1                                 ADD AX, CX
+[ 347]    058F: 8B D8                                 MOV BX, AX
+[ 348]    0591: EB E0                                 JMP RN_LOOP
+[ 349]    0593:                                       RN_EXIT:
+[ 350]    0593: 8B C3                                 MOV AX, BX
+[ 351]    0595: C3                                    RET
+[ 352]        :                                       READ_NUM_TIMEOUT ENDP
+[ 353]        :                                       
+[ 354]    0596:                                       PRINT_NUM PROC
+[ 355]    0596: BB 0A 00                              MOV BX, 10
+[ 356]    0599: B9 00 00                              MOV CX, 0
+[ 357]    059C:                                       PN1:
+[ 358]    059C: 33 D2                                 XOR DX, DX
+[ 359]    059E: F7 F3                                 DIV BX
+[ 360]    05A0: 52                                    PUSH DX
+[ 361]    05A1: 41                                    INC CX
+[ 362]    05A2: 0B C0                                 OR AX, AX
+[ 363]    05A4: 75 F6                                 JNE PN1
+[ 364]    05A6:                                       PN2:
+[ 365]    05A6: 5A                                    POP DX
+[ 366]    05A7: 80 C2 30                              ADD DL, '0'
+[ 367]    05AA: B4 02                                 MOV AH, 02H
+[ 368]    05AC: CD 21                                 INT 21H
+[ 369]    05AE: E2 F6                                 LOOP PN2
+[ 370]    05B0: C3                                    RET
+[ 371]        :                                       PRINT_NUM ENDP
+[ 372]        :                                       
+[ 373]        :                                       END MAIN
+[ 374]        :                                       
+ 
+===================================================================================================
+ 
+EXE HEADER - bytes from 0000 to 01FF inclusive.
+
+0000: 4D      -   exe signature (M)
+0001: 5A      -   exe signature (Z)
+0002: B1      -   bytes on last page (l.byte)
+0003: 01      -   bytes on last page (h.byte)
+0004: 04      -   512 byte pages in file (l.byte)
+0005: 00      -   512 byte pages in file (h.byte)
+0006: 01      -   relocations (l.byte)
+0007: 00      -   relocations (h.byte)
+0008: 20      -   paragraphs in header (l.byte)
+0009: 00      -   paragraphs in header (h.byte)
+000A: 00      -   minimum memory (l.byte)
+000B: 00      -   minimum memory (h.byte)
+000C: FF      -   maximum memory (l.byte)
+000D: FF      -   maximum memory (h.byte)
+000E: 00      -   SS - stack segment (l.byte)
+000F: 00      -   SS - stack segment (h.byte)
+0010: 00      -   SP - stack pointer (l.byte)
+0011: 01      -   SP - stack pointer (h.byte)
+0012: 8C      -   check sum (l.byte)
+0013: 06      -   check sum (h.byte)
+0014: 00      -   IP - instruction pointer (l.byte)
+0015: 00      -   IP - instruction pointer (h.byte)
+0016: 39      -   CS - code segment (l.byte)
+0017: 00      -   CS - code segment (h.byte)
+0018: 1E      -   relocation table adress (l.byte)
+0019: 00      -   relocation table adress (h.byte)
+001A: 00      -   overlay number (l.byte)
+001B: 00      -   overlay number (h.byte)
+001C: 01      -   signature (l.byte)
+001D: 00      -   signature (h.byte)
+001E: 01      -   relocation table - offset inside segment (l.byte)
+001F: 00      -   relocation table - offset inside segment (h.byte)
+0020: 39      -   relocation table - segment anchor (l.byte)
+0021: 00      -   relocation table - segment anchor (h.byte)
+0022 to 01FF  -   reserved relocation area  (00) 
+
+
+
+
+===================================================================================================
